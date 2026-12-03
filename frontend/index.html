@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartTransit — AI-управление общественным транспортом</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ===== Экран входа (ФТ-1) ===== -->
+<section id="login-view" class="view">
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div class="logo">🚌 SmartTransit</div>
+      <h1>Умный транспорт для умного города</h1>
+      <ul class="benefits">
+        <li><b>Точные прогнозы</b> прибытия автобусов на основе ИИ</li>
+        <li><b>Умные маршруты</b> — рекомендации диспетчеру в реальном времени</li>
+        <li><b>Комфорт пассажиров</b> — меньше ожидания и переполненных салонов</li>
+      </ul>
+    </div>
+    <form id="login-form" class="card login-card" autocomplete="on">
+      <h2>Вход в систему</h2>
+      <div class="role-picker" id="role-picker">
+        <button type="button" data-role="passenger" class="active">Пассажир</button>
+        <button type="button" data-role="dispatcher">Диспетчер</button>
+        <button type="button" data-role="admin">Администратор</button>
+      </div>
+      <label>Логин<input id="login-user" required value="passenger"></label>
+      <label>Пароль<input id="login-pass" type="password" required value="passenger"></label>
+      <button class="btn primary wide" type="submit">Войти в систему</button>
+      <p id="login-error" class="error"></p>
+      <p class="hint">Демо-доступ: passenger / passenger, dispatcher / dispatcher, admin / admin</p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Пассажир (ФТ-2, ФТ-6) ===== -->
+<section id="passenger-view" class="view hidden">
+  <header class="topbar">
+    <div class="logo">🚌 SmartTransit</div>
+    <span class="user-chip" data-user></span>
+    <button class="btn ghost" data-logout>Выйти</button>
+  </header>
+  <div class="passenger-layout">
+    <div class="p-tab" id="p-map-tab">
+      <div class="search-row">
+        <input id="stop-search" list="stop-list" placeholder="Поиск остановки…">
+        <datalist id="stop-list"></datalist>
+      </div>
+      <div id="p-alert" class="alert hidden"></div>
+      <div id="p-map" class="map"></div>
+      <h3 id="p-stop-title">Выберите остановку на карте или в поиске</h3>
+      <ul id="arrivals" class="arrivals"></ul>
+    </div>
+    <div class="p-tab hidden" id="p-routes-tab">
+      <h3>Маршруты</h3>
+      <ul id="p-routes" class="route-list"></ul>
+    </div>
+    <div class="p-tab hidden" id="p-notif-tab">
+      <h3>Уведомления</h3>
+      <ul id="p-notifs" class="notif-list"></ul>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button data-ptab="p-map-tab" class="active">🗺️<span>Карта</span></button>
+    <button data-ptab="p-routes-tab">🚏<span>Маршруты</span></button>
+    <button data-ptab="p-notif-tab">🔔<span>Уведомления</span></button>
+  </nav>
+</section>
+
+<!-- ===== Диспетчер (ФТ-3, ФТ-4, ФТ-6) ===== -->
+<section id="dispatcher-view" class="view hidden">
+  <header class="topbar">
+    <div class="logo">🚌 SmartTransit <small>Диспетчерская</small></div>
+    <span id="d-clock" class="muted"></span>
+    <span class="user-chip" data-user></span>
+    <button class="btn ghost" data-logout>Выйти</button>
+  </header>
+  <div class="dispatcher-layout">
+    <aside class="sidebar">
+      <button data-dtab="d-map-tab" class="active">🗺️ Карта сети</button>
+      <button data-dtab="d-routes-tab">🚏 Маршруты</button>
+      <button data-dtab="d-ai-tab">🤖 AI-аналитика</button>
+      <button data-dtab="d-notif-tab">🔔 Уведомления</button>
+    </aside>
+    <main>
+      <div class="d-tab" id="d-map-tab">
+        <div class="stats">
+          <div class="stat"><span id="s-online">–</span>автобусов на линии</div>
+          <div class="stat ok"><span id="s-ontime">–</span>по расписанию</div>
+          <div class="stat warn"><span id="s-delayed">–</span>с задержкой</div>
+          <div class="stat"><span id="s-weather">–</span>погода</div>
+        </div>
+        <div class="map-with-panel">
+          <div id="d-map" class="map tall"></div>
+          <div class="panel">
+            <h3>AI-рекомендации <button class="btn small" id="gen-now">Обновить</button></h3>
+            <ul id="d-recs-short" class="rec-list"></ul>
+            <h3>Последние уведомления</h3>
+            <ul id="d-notifs-short" class="notif-list compact"></ul>
+          </div>
+        </div>
+        <div class="legend"><i class="dot free"></i>свободно <i class="dot mid"></i>средняя загрузка <i class="dot high"></i>высокая загрузка</div>
+      </div>
+      <div class="d-tab hidden" id="d-routes-tab">
+        <h2>Состояние маршрутов</h2>
+        <table class="table" id="routes-table"><thead><tr>
+          <th>№</th><th>Маршрут</th><th>Автобусов</th><th>Интервал, мин</th><th>Ср. задержка, мин</th><th>Загрузка сейчас</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="d-tab hidden" id="d-ai-tab">
+        <h2>AI-аналитика: прогноз пассажиропотока</h2>
+        <div class="controls">
+          <label>Маршрут <select id="ai-route"></select></label>
+          <label>День <select id="ai-day">
+            <option value="">сегодня</option><option value="0">пн</option><option value="1">вт</option>
+            <option value="2">ср</option><option value="3">чт</option><option value="4">пт</option>
+            <option value="5">сб</option><option value="6">вс</option></select></label>
+          <label>Начало периода <select id="ai-hour"></select></label>
+          <button class="btn primary" id="ai-run">Построить прогноз</button>
+        </div>
+        <div class="ai-grid">
+          <div class="card"><canvas id="ai-chart" height="140"></canvas></div>
+          <div class="card" id="ai-info"></div>
+        </div>
+        <h3>Рекомендации <button class="btn small" id="ai-gen">Сформировать для выбранного периода</button></h3>
+        <ul id="d-recs" class="rec-list wide"></ul>
+        <h3>Качество моделей (тестовая выборка)</h3>
+        <div id="metrics" class="card"></div>
+      </div>
+      <div class="d-tab hidden" id="d-notif-tab">
+        <h2>Уведомления</h2>
+        <ul id="d-notifs" class="notif-list"></ul>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ===== Администратор (ФТ-5) ===== -->
+<section id="admin-view" class="view hidden">
+  <header class="topbar">
+    <div class="logo">🚌 SmartTransit <small>Администрирование</small></div>
+    <span class="user-chip" data-user></span>
+    <button class="btn ghost" data-logout>Выйти</button>
+  </header>
+  <div class="admin-layout">
+    <div class="tabs">
+      <button data-atab="buses" class="active">Автобусы</button>
+      <button data-atab="routes">Маршруты</button>
+      <button data-atab="stops">Остановки</button>
+      <button data-atab="schedules">Расписания</button>
+    </div>
+    <div class="admin-grid">
+      <div class="card">
+        <div class="table-tools"><input id="admin-search" placeholder="Поиск…"><button class="btn primary" id="admin-add">+ Добавить</button></div>
+        <div class="table-scroll"><table class="table" id="admin-table"></table></div>
+      </div>
+      <form class="card hidden" id="admin-form"></form>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modal hidden"><div class="modal-box"><div id="modal-body"></div><button class="btn primary" id="modal-ok">Понятно</button></div></div>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

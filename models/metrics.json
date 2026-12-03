@@ -1,0 +1,131 @@
+{
+  "trained_at": "2026-11-28T17:06:20+00:00",
+  "eta": {
+    "task": "ETA, мин",
+    "train_rows": 31968,
+    "test_rows": 6048,
+    "selected": "XGBoost",
+    "models": {
+      "Расписание (baseline)": {
+        "MAE": 5.21,
+        "RMSE": 8.384,
+        "MAPE": 20.95
+      },
+      "Ridge-регрессия": {
+        "MAE": 3.781,
+        "RMSE": 5.799,
+        "MAPE": 20.3,
+        "cv_MAE_mean": 3.358,
+        "cv_MAE_std": 0.055,
+        "fit_s": 0.06,
+        "infer_ms_per_row": 0.0002
+      },
+      "XGBoost": {
+        "MAE": 1.801,
+        "RMSE": 2.975,
+        "MAPE": 7.91,
+        "cv_MAE_mean": 1.545,
+        "cv_MAE_std": 0.105,
+        "fit_s": 2.68,
+        "infer_ms_per_row": 0.0041
+      }
+    },
+    "error_by_hour": {
+      "6": 1.374,
+      "7": 1.888,
+      "8": 2.391,
+      "9": 1.975,
+      "10": 1.708,
+      "11": 1.862,
+      "12": 1.919,
+      "13": 1.908,
+      "14": 1.892,
+      "15": 1.659,
+      "16": 1.753,
+      "17": 2.02,
+      "18": 2.399,
+      "19": 2.077,
+      "20": 1.464,
+      "21": 1.395,
+      "22": 1.477,
+      "23": 1.263
+    },
+    "error_by_route": {
+      "1": 2.449,
+      "2": 1.996,
+      "3": 1.837,
+      "4": 1.67,
+      "5": 1.3,
+      "6": 1.692,
+      "7": 2.199,
+      "8": 1.266
+    },
+    "feature_importance": {
+      "scheduled_min": 0.461,
+      "distance_km": 0.3475,
+      "is_peak": 0.1159,
+      "weekday": 0.0315,
+      "hour": 0.0185,
+      "precip": 0.018,
+      "n_stops": 0.003,
+      "current_delay_min": 0.0015,
+      "temp": 0.0013,
+      "route_id": 0.0011,
+      "from_seq": 0.0006
+    }
+  },
+  "flow": {
+    "task": "Пассажиропоток, пасс./час",
+    "train_rows": 9648,
+    "test_rows": 2016,
+    "selected": "RandomForest",
+    "models": {
+      "Неделю назад (baseline)": {
+        "MAE": 39.536,
+        "RMSE": 54.043,
+        "MAPE": 13.21
+      },
+      "RandomForest": {
+        "MAE": 33.082,
+        "RMSE": 45.316,
+        "MAPE": 11.21,
+        "cv_MAE_mean": 32.427,
+        "cv_MAE_std": 1.251,
+        "fit_s": 5.26,
+        "infer_ms_per_row": 0.022
+      },
+      "MLP (нейросеть)": {
+        "MAE": 39.179,
+        "RMSE": 52.393,
+        "MAPE": 14.24,
+        "cv_MAE_mean": 42.824,
+        "cv_MAE_std": 6.509,
+        "fit_s": 6.21,
+        "infer_ms_per_row": 0.0009
+      }
+    },
+    "error_by_route": {
+      "1": 36.055,
+      "2": 32.681,
+      "3": 29.609,
+      "4": 38.766,
+      "5": 33.76,
+      "6": 41.777,
+      "7": 25.925,
+      "8": 26.086
+    },
+    "feature_importance": {
+      "lag_week": 0.9438,
+      "lag_hour": 0.0192,
+      "hour": 0.0094,
+      "route_id": 0.0092,
+      "temp": 0.0064,
+      "precip": 0.0046,
+      "weekday": 0.0039,
+      "is_peak": 0.0019,
+      "month": 0.0009,
+      "is_weekend": 0.0007,
+      "is_holiday": 0.0
+    }
+  }
+}

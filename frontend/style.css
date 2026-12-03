@@ -1,0 +1,140 @@
+:root {
+  --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --line: #e2e8f0;
+  --primary: #2563eb; --primary-d: #1d4ed8; --ok: #16a34a; --warn: #f59e0b; --bad: #dc2626;
+  --radius: 12px; --shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 4px 16px rgba(15, 23, 42, .05);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+h1, h2, h3 { margin: .2em 0 .6em; }
+h3 { font-size: 16px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+.btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.btn:hover { border-color: var(--primary); }
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn.primary:hover { background: var(--primary-d); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 3px 10px; font-size: 13px; }
+.btn.danger { color: var(--bad); }
+.btn.wide { width: 100%; padding: 11px; }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.error { color: var(--bad); min-height: 1.2em; }
+.hint { color: var(--muted); font-size: 12px; }
+
+/* --- вход --- */
+.login-wrap { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-hero { background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #0891b2); color: #fff; padding: 64px; display: flex; flex-direction: column; justify-content: center; }
+.login-hero .logo { font-size: 22px; font-weight: 700; margin-bottom: 40px; }
+.login-hero h1 { font-size: 40px; line-height: 1.15; max-width: 480px; }
+.benefits { list-style: none; padding: 0; margin-top: 28px; }
+.benefits li { margin: 14px 0; padding-left: 28px; position: relative; }
+.benefits li::before { content: "✓"; position: absolute; left: 0; font-weight: 700; }
+.login-card { align-self: center; justify-self: center; width: min(400px, 92%); }
+.role-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
+.role-picker button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 9px 4px; cursor: pointer; font: inherit; font-size: 13px; }
+.role-picker button.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); font-weight: 600; }
+
+/* --- общая шапка --- */
+.topbar { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1000; }
+.topbar .logo { font-weight: 700; font-size: 18px; margin-right: auto; }
+.topbar small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.user-chip { background: var(--bg); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+.map { height: 340px; border-radius: var(--radius); box-shadow: var(--shadow); z-index: 1; }
+.map.tall { height: calc(100vh - 210px); min-height: 420px; }
+
+/* --- пассажир --- */
+.passenger-layout { max-width: 560px; margin: 0 auto; padding: 14px 14px 90px; }
+.search-row input { width: 100%; padding: 12px 14px; margin-bottom: 10px; }
+.alert { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; }
+.arrivals, .route-list, .notif-list, .rec-list { list-style: none; padding: 0; margin: 0; }
+.arrivals li { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; box-shadow: var(--shadow); }
+.badge { min-width: 46px; text-align: center; color: #fff; font-weight: 700; border-radius: 8px; padding: 6px 8px; }
+.arrivals .info { flex: 1; }
+.arrivals .eta { font-size: 20px; font-weight: 700; }
+.status { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+.status.on_time { background: #dcfce7; color: #166534; }
+.status.delayed { background: #fef3c7; color: #92400e; }
+.route-list li { background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--line); z-index: 1000; }
+.bottom-nav button { flex: 1; border: 0; background: none; padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-size: 18px; color: var(--muted); }
+.bottom-nav button span { font-size: 12px; }
+.bottom-nav button.active { color: var(--primary); }
+.notif-list li { background: #fff; border-left: 4px solid var(--primary); border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; box-shadow: var(--shadow); }
+.notif-list li.warning { border-left-color: var(--warn); }
+.notif-list li.success { border-left-color: var(--ok); }
+.notif-list li small { display: block; color: var(--muted); }
+.notif-list.compact li { font-size: 13px; padding: 6px 10px; }
+
+/* --- диспетчер --- */
+.dispatcher-layout { display: grid; grid-template-columns: 210px 1fr; min-height: calc(100vh - 53px); }
+.sidebar { background: #0f172a; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+.sidebar button { text-align: left; border: 0; background: none; color: #cbd5e1; padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+.sidebar button.active, .sidebar button:hover { background: #1e293b; color: #fff; }
+main { padding: 16px; overflow: auto; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.stat { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; color: var(--muted); font-size: 13px; }
+.stat span { display: block; font-size: 26px; font-weight: 700; color: var(--text); }
+.stat.ok span { color: var(--ok); }
+.stat.warn span { color: var(--warn); }
+.map-with-panel { display: grid; grid-template-columns: 1fr 340px; gap: 12px; }
+.panel { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; overflow: auto; max-height: calc(100vh - 210px); }
+.rec-list li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.rec-list li.high { border-color: #fecaca; background: #fef2f2; }
+.rec-list li.medium { border-color: #fde68a; background: #fffbeb; }
+.rec-list li.low { border-color: #bbf7d0; background: #f0fdf4; }
+.rec-list .title { font-weight: 600; margin-bottom: 4px; }
+.rec-list .expl { font-size: 13px; color: #334155; }
+.rec-list .actions { display: flex; gap: 8px; margin-top: 8px; }
+.rec-list.wide li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.legend { margin-top: 8px; font-size: 13px; color: var(--muted); display: flex; gap: 14px; align-items: center; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.dot.free { background: var(--ok); } .dot.mid { background: var(--warn); } .dot.high { background: var(--bad); }
+.controls { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
+.controls label { margin: 0; }
+.ai-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 16px; }
+.big { font-size: 28px; font-weight: 700; }
+.load-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 6px 0 12px; }
+.load-bar i { display: block; height: 100%; }
+.table { width: 100%; border-collapse: collapse; background: #fff; }
+.table th, .table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.table th { color: var(--muted); font-weight: 600; font-size: 13px; background: #f8fafc; }
+.bus-marker { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+
+/* --- админ --- */
+.admin-layout { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.tabs button { border: 1px solid var(--line); background: #fff; padding: 9px 16px; border-radius: 8px; cursor: pointer; font: inherit; }
+.tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.admin-grid { display: grid; grid-template-columns: 1fr 340px; gap: 12px; align-items: start; }
+.admin-grid:has(#admin-form.hidden) { grid-template-columns: 1fr; }
+.table-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.table-tools input { flex: 1; }
+.table-scroll { max-height: calc(100vh - 220px); overflow: auto; }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bg); }
+.pill.on_line { background: #dcfce7; color: #166534; }
+.pill.reserve { background: #e0e7ff; color: #3730a3; }
+.pill.maintenance { background: #fee2e2; color: #991b1b; }
+#admin-form h3 { margin-top: 0; }
+#admin-form .row { display: flex; gap: 8px; }
+
+/* --- всплывающие элементы --- */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 3000; box-shadow: var(--shadow); }
+.toast.error { background: var(--bad); }
+.modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; z-index: 4000; }
+.modal-box { background: #fff; border-radius: var(--radius); padding: 24px; width: min(440px, 92%); text-align: center; }
+.modal-box .ok-icon { font-size: 44px; }
+
+@media (max-width: 900px) {
+  .login-wrap { grid-template-columns: 1fr; }
+  .login-hero { padding: 32px 24px; }
+  .login-hero h1 { font-size: 28px; }
+  .dispatcher-layout { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; overflow-x: auto; }
+  .map-with-panel, .ai-grid, .admin-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .user-chip { display: none; }
+  .topbar .logo { font-size: 16px; }
+  .topbar small { display: none; }
+}
