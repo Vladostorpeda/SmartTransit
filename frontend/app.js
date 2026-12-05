@@ -166,6 +166,7 @@ $("#stop-search").onchange = (e) => {
 function selectStop(s) {
   state.selectedStop = s;
   $("#p-stop-title").textContent = "Ближайшие автобусы — " + s.name;
+  $("#arrivals-hint").hidden = false;
   state.maps["p-map"]?.setView([s.lat, s.lon], 14);
   loadArrivals().catch((e) => toast(e.message, true));
 }
@@ -327,7 +328,7 @@ const ADMIN = {
     form: (b = {}) => `<label>Госномер<input name="plate" required value="${esc(b.plate || "")}"></label>
       <label>Вместимость<input name="capacity" type="number" min="10" max="300" value="${b.capacity || 85}"></label>
       <label>Статус<select name="status">${Object.entries(STATUS_RU).map(([k, v]) => `<option value="${k}" ${(b.status || "reserve") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-      <label>Маршрут<select name="route_id"><option value="">— не назначен —</option>${state.routes.map((r) => `<option value="${r.id}" ${b.route_id === r.id ? "selected" : ""}>№${esc(r.number)} ${esc(r.name)}</option>`).join("")}</select></label>`,
+      <label>Маршрут<select name="route_id" aria-describedby="bus-route-hint"><option value="">— не назначен —</option>${state.routes.map((r) => `<option value="${esc(r.id)}" ${b.route_id === r.id ? "selected" : ""}>№${esc(r.number)} ${esc(r.name)}</option>`).join("")}</select><small id="bus-route-hint" class="form-hint" hidden>Для автобуса на линии нужно указать маршрут</small></label>`,
     read: (f) => ({ plate: f.plate.value.trim(), capacity: +f.capacity.value, status: f.status.value, route_id: f.route_id.value ? +f.route_id.value : null }),
   },
   routes: {
@@ -379,8 +380,11 @@ async function loadAdmin() {
   try {
     if (state.adminTab === "routes" || state.adminTab === "buses") state.routes = await api("/api/routes");
     if (state.adminTab === "stops" || state.adminTab === "routes") state.stops = await api("/api/stops");
-    state.adminData = await cfg.list();
+    const data = await cfg.list();
+    if (cfg !== ADMIN[state.adminTab]) return;
+    state.adminData = data;
     renderAdminTable();
+    return true;
   } catch (e) { toast(e.message, true); }
 }
 
@@ -389,7 +393,7 @@ function renderAdminTable() {
   const q = $("#admin-search").value.toLowerCase();
   const rows = state.adminData.filter((x) => !q || JSON.stringify(x).toLowerCase().includes(q));
   $("#admin-table").innerHTML = `<thead><tr>${cfg.cols.map((c) => `<th>${c}</th>`).join("")}<th></th></tr></thead><tbody>
-    ${rows.map((x) => `<tr>${cfg.row(x).map((c) => `<td>${c}</td>`).join("")}<td style="white-space:nowrap">
+    ${rows.map((x) => `<tr data-id="${esc(x.id)}">${cfg.row(x).map((c) => `<td>${c}</td>`).join("")}<td style="white-space:nowrap">
       <button class="btn small" data-edit="${x.id}">Редактировать</button>
       <button class="btn small danger" data-del="${x.id}">Удалить</button></td></tr>`).join("")}</tbody>`;
 }
@@ -399,22 +403,62 @@ function openForm(item) {
   state.editId = item ? item.id : null;
   const f = $("#admin-form");
   f.innerHTML = `<h3>${item ? "Редактирование" : "Добавление"}: ${cfg.title.toLowerCase()}</h3>${cfg.form(item || {})}
+    <p class="form-error" role="alert" hidden></p>
     <div class="row"><button class="btn primary" type="submit">Сохранить</button><button class="btn" type="button" id="form-cancel">Отмена</button></div>`;
   f.classList.remove("hidden");
   $("#form-cancel").onclick = () => f.classList.add("hidden");
+  if (state.adminTab === "buses") {
+    const status = $('select[name="status"]', f);
+    const route = $('select[name="route_id"]', f);
+    const hint = $("#bus-route-hint", f);
+    const updateRouteHint = () => {
+      const missing = status.value === "on_line" && !route.value;
+      route.classList.toggle("invalid", missing);
+      route.setAttribute("aria-invalid", String(missing));
+      hint.hidden = !missing;
+    };
+    status.onchange = route.onchange = updateRouteHint;
+    updateRouteHint();
+  }
+  $("input, select, textarea", f)?.focus({ preventScroll: true });
+  f.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 $("#admin-form").onsubmit = async (e) => {
   e.preventDefault();
+  const f = e.currentTarget;
   const cfg = ADMIN[state.adminTab];
-  const item = state.adminData.find((x) => x.id === state.editId);
-  const body = cfg.read(e.target, item);
+  const editId = state.editId;
+  const item = state.adminData.find((x) => x.id === editId);
+  const error = $(".form-error", f);
+  error.textContent = "";
+  error.hidden = true;
+  const body = cfg.read(f, item);
+  const submit = $('button[type="submit"]', f);
+  submit.disabled = true;
   try {
-    await api(state.editId ? `${cfg.url}/${state.editId}` : cfg.url, { method: state.editId ? "PUT" : "POST", body });
-    toast(state.editId ? "Изменения сохранены" : `${cfg.title} добавлен(а)`);
-    $("#admin-form").classList.add("hidden");
-    loadAdmin();
-  } catch (err) { toast(err.message, true); }
+    const saved = await api(editId ? `${cfg.url}/${editId}` : cfg.url, { method: editId ? "PUT" : "POST", body });
+    toast(editId ? "Изменения сохранены" : `${cfg.title} добавлен(а)`);
+    if (error.isConnected) f.classList.add("hidden");
+    if (cfg !== ADMIN[state.adminTab] || !await loadAdmin()) return;
+    const scroll = $(".table-scroll", $("#admin-view"));
+    const selector = `tr[data-id="${CSS.escape(String(editId ?? saved.id))}"]`;
+    if (!$(selector, scroll) && $("#admin-search").value) {
+      $("#admin-search").value = "";
+      renderAdminTable();
+    }
+    const row = $(selector, scroll);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      row.classList.add("saved-row");
+    }
+  } catch (err) {
+    error.textContent = err.message;
+    error.hidden = false;
+    toast(err.message, true);
+  } finally {
+    submit.disabled = false;
+  }
 };
 
 $("#admin-add").onclick = () => openForm(null);
