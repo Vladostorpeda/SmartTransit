@@ -94,7 +94,7 @@ class TransitService:
         delayed = [s for s in buses if s.delay_min > ON_TIME_MIN]
         routes = []
         for r, geo, st in state:
-            avg_delay = round(sum(s.delay_min for s in st) / len(st), 1) if st else 0.0
+            avg_delay = round(sum(max(0.0, s.delay_min) for s in st) / len(st), 1) if st else 0.0  # опережение не считается задержкой
             load = self.current_load(r, geo, t, len(st))
             routes.append({"route_id": r.id, "number": r.number, "name": r.name, "color": r.color,
                            "buses": len(st), "avg_delay_min": avg_delay, "load": load,

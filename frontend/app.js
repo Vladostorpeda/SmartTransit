@@ -14,6 +14,8 @@ const loadColor = (l) => (l >= 0.85 ? "#dc2626" : l >= 0.6 ? "#f59e0b" : "#16a34
 const DAY = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 const STATUS_RU = { on_line: "На линии", reserve: "Резерв", maintenance: "Тех. обслуживание" };
 
+const fmtMin = (x) => (x == null ? "–" : Number(x).toFixed(1));
+
 function toast(msg, isError = false) {
   const t = $("#toast");
   t.textContent = msg;
@@ -221,7 +223,7 @@ async function refreshDispatcher() {
     $("#d-clock").textContent = "Алматы, " + s.time.replace("T", " ").slice(0, 16);
     $("#routes-table tbody").innerHTML = s.routes.map((r) => `<tr>
       <td><span class="badge" style="background:${esc(r.color)}">${esc(r.number)}</span></td><td>${esc(r.name)}</td>
-      <td>${r.buses}</td><td>${r.interval_min ?? "–"}</td><td>${r.avg_delay_min}</td>
+      <td>${r.buses}</td><td>${fmtMin(r.interval_min)}</td><td>${fmtMin(r.avg_delay_min)}</td>
       <td><div class="load-bar"><i style="width:${Math.min(100, r.load * 100)}%;background:${loadColor(r.load)}"></i></div>${Math.round(r.load * 100)}%</td></tr>`).join("");
     const n = await api("/api/notifications");
     $("#d-notifs-short").innerHTML = n.slice(0, 5).map(notifLi).join("");
@@ -295,7 +297,7 @@ async function runForecast() {
       <div class="muted">в ${String(peak.hour).padStart(2, "0")}:00 · загрузка</div>
       <div class="load-bar"><i style="width:${Math.min(100, peak.load * 100)}%;background:${loadColor(peak.load)}"></i></div>
       <b>${Math.round(peak.load * 100)}%</b>
-      <p class="muted">Автобусов на линии: ${f.buses_on_line}<br>Интервал: ${f.interval_min ?? "–"} мин<br>Провозная способность: ${f.capacity_per_hour} пасс./ч</p>
+      <p class="muted">Автобусов на линии: ${f.buses_on_line}<br>Интервал: ${fmtMin(f.interval_min)} мин<br>Провозная способность: ${f.capacity_per_hour} пасс./ч</p>
       <p>${peak.load > 1 ? "🔴 Рекомендуется выпустить дополнительный автобус" : peak.load > 0.85 ? "🟡 Рекомендуется сократить интервал" : "🟢 Резерв провозной способности достаточен"}</p>`;
   } catch (e) { toast(e.message, true); }
 }

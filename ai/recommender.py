@@ -83,11 +83,14 @@ def recommend_for_route(route_id: int, route_number: str, forecast: list[tuple[i
     if headways_min:
         tight = [h for h in headways_min if h < interval * BUNCHING_RATIO]
         if tight:
+            gap = min(tight)
+            # интервал меньше минуты выводим словами: «0.0 мин» выглядит как ошибка расчёта (B-08)
+            fact = ("Соседние автобусы идут практически вплотную (интервал менее 1 мин)" if gap < 1
+                    else f"Фактический интервал между соседними автобусами {gap:.1f} мин")
             recs.append(Recommendation(
                 route_id, "hold_bus", "medium", round(load, 2),
                 f"Маршрут №{route_number}: пакетирование автобусов",
-                f"Фактический интервал между соседними автобусами {min(tight):.1f} мин при плановом "
-                f"{interval:.0f} мин. Рекомендуется задержать следующий автобус на остановке на "
-                f"{interval / 2 - min(tight) / 2:.0f} мин.",
-                {"hold_min": round(interval / 2 - min(tight) / 2, 1)}))
+                f"{fact} при плановом {interval:.0f} мин. Рекомендуется задержать следующий автобус "
+                f"на остановке на {interval / 2 - gap / 2:.0f} мин.",
+                {"hold_min": round(interval / 2 - gap / 2, 1)}))
     return recs
