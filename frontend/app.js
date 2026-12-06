@@ -77,7 +77,9 @@ function drawNetwork(id, onStopClick) {
   lay.routes.clearLayers();
   lay.stops.clearLayers();
   state.routes.forEach((r) => {
-    L.polyline(r.stops.map((s) => [s.lat, s.lon]), { color: r.color, weight: 4, opacity: 0.55 })
+    // линия по улицам (path); если её нет — прямые между остановками
+    const line = r.path && r.path.length > 1 ? r.path : r.stops.map((s) => [s.lat, s.lon]);
+    L.polyline(line, { color: r.color, weight: 4, opacity: 0.55 })
       .bindTooltip(`№${esc(r.number)} ${esc(r.name)}`).addTo(lay.routes);
   });
   state.stops.forEach((s) => {

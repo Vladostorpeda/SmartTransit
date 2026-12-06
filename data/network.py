@@ -5,7 +5,9 @@
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 # id, название, широта, долгота
 STOPS = [
@@ -66,6 +68,63 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 STOP_BY_ID = {s[0]: s for s in STOPS}
+
+# Линии перегонов по улицам (ключ «a-b», a < b; точки [широта, долгота] от a к b).
+# Построены один раз сервисом OSRM по данным OpenStreetMap и используются только
+# для отображения: длины перегонов, время рейса и все расчёты остаются прежними.
+ROAD_SHAPES_FILE = Path(__file__).with_name("road_shapes.json")
+SHAPE_SNAP_KM = 0.3  # если остановку перенесли дальше этого расстояния, линия устарела
+
+
+def _load_road_shapes() -> dict[str, list[list[float]]]:
+    try:
+        return json.loads(ROAD_SHAPES_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+ROAD_SHAPES = _load_road_shapes()
+
+
+def segment_path(a_id: int, a_lat: float, a_lon: float,
+                 b_id: int, b_lat: float, b_lon: float) -> list[tuple[float, float]]:
+    """Точки перегона от остановки a к остановке b по улицам.
+
+    Если линии для пары остановок нет (например, маршрут создан администратором)
+    или остановку переместили, перегон показывается прямой.
+    """
+    a, b = (a_lat, a_lon), (b_lat, b_lon)
+    pts = ROAD_SHAPES.get(f"{min(a_id, b_id)}-{max(a_id, b_id)}")
+    if not pts:
+        return [a, b]
+    if a_id > b_id:
+        pts = pts[::-1]
+    if (haversine_km(*a, *pts[0]) > SHAPE_SNAP_KM or haversine_km(*b, *pts[-1]) > SHAPE_SNAP_KM):
+        return [a, b]
+    return [a, *(tuple(p) for p in pts), b]
+
+
+def route_path(stops: list[tuple[int, float, float]]) -> list[tuple[float, float]]:
+    """Линия всего маршрута по улицам; stops: [(id, широта, долгота), …] по порядку."""
+    out: list[tuple[float, float]] = []
+    for (ia, la, oa), (ib, lb, ob) in zip(stops, stops[1:]):
+        seg = segment_path(ia, la, oa, ib, lb, ob)
+        out.extend(seg if not out else seg[1:])
+    return out or [(s[1], s[2]) for s in stops]
+
+
+def point_along(path: list[tuple[float, float]], frac: float) -> tuple[float, float]:
+    """Точка на ломаной, делящая её длину в отношении frac (0..1)."""
+    if len(path) == 1:
+        return path[0]
+    lens = [haversine_km(*p, *q) for p, q in zip(path, path[1:])]
+    target = max(0.0, min(1.0, frac)) * sum(lens)
+    for (p, q), d in zip(zip(path, path[1:]), lens):
+        if target <= d and d > 0:
+            k = target / d
+            return (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
+        target -= d
+    return path[-1]
 
 
 def route_segments_km(stop_ids: list[int]) -> list[float]:

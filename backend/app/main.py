@@ -25,6 +25,7 @@ from backend.app.security import create_token, decode_token, verify_password
 from backend.app.seed import seed
 from backend.app.services import TransitService
 from backend.app.simulation import now_local
+from data.network import route_path
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("smarttransit")
@@ -120,6 +121,8 @@ def list_routes(db: Session = Depends(get_db)):
                     "base_demand": r.base_demand,
                     "stops": [{"id": rs.stop.id, "name": rs.stop.name, "lat": rs.stop.lat, "lon": rs.stop.lon}
                               for rs in r.stops],
+                    "path": [[round(lat, 5), round(lon, 5)] for lat, lon in
+                             route_path([(rs.stop.id, rs.stop.lat, rs.stop.lon) for rs in r.stops])],
                     "buses_on_line": sum(1 for b in r.buses if b.status == "on_line")})
     return out
 

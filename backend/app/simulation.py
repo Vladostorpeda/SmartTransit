@@ -10,10 +10,10 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from data.network import congestion_factor, haversine_km
+from data.network import congestion_factor, haversine_km, point_along, segment_path
 
 ALMATY_TZ = timezone(timedelta(hours=5))
 FREE_SPEED_KMH = 24.0
@@ -33,12 +33,15 @@ class RouteGeo:
     seg_km: list[float]
     cycle_min: float
     one_way_min: float
+    # линии перегонов по улицам (только для координат на карте, в расчётах не участвуют)
+    paths: list[list[tuple[float, float]]] = field(default_factory=list)
 
     @classmethod
     def build(cls, route_id: int, number: str, stops: list[tuple[int, str, float, float]]) -> "RouteGeo":
         seg = [haversine_km(a[2], a[3], b[2], b[3]) * 1.3 for a, b in zip(stops, stops[1:])]
         one_way = sum(seg) / FREE_SPEED_KMH * 60 * 1.25 + DWELL_MIN * len(seg)
-        return cls(route_id, number, stops, seg, 2 * one_way + 2 * LAYOVER_MIN, one_way)
+        paths = [segment_path(a[0], a[2], a[3], b[0], b[2], b[3]) for a, b in zip(stops, stops[1:])]
+        return cls(route_id, number, stops, seg, 2 * one_way + 2 * LAYOVER_MIN, one_way, paths)
 
 
 @dataclass
@@ -93,8 +96,14 @@ def simulate_route(geo: RouteGeo, buses: list[tuple[int, str]], t: datetime,
             i += 1
         frac = 0.0 if segs[i] == 0 else min(1.0, max(0.0, (target - acc) / segs[i]))
         a, b = stops[i], stops[i + 1]
-        lat = a[2] + (b[2] - a[2]) * frac
-        lon = a[3] + (b[3] - a[3]) * frac
+        if geo.paths:
+            # та же доля перегона, но вдоль линии по улицам, а не по прямой
+            fwd = i if direction == 1 else len(segs) - 1 - i
+            path = geo.paths[fwd] if direction == 1 else geo.paths[fwd][::-1]
+            lat, lon = point_along(path, frac)
+        else:
+            lat = a[2] + (b[2] - a[2]) * frac
+            lon = a[3] + (b[3] - a[3]) * frac
         next_seq = (i + 1) if direction == 1 else (len(geo.stops) - 2 - i)
         noise = 0.15 * math.sin(minutes / 11.0 + bus_id * 2.3)
         out.append(BusState(bus_id, plate, geo.route_id, round(lat, 6), round(lon, 6), direction,
